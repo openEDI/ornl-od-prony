@@ -1,0 +1,7 @@
+[
+  {"start_time_sec": 30,  "frequency_hz": 20, "amplitude": 0.03, "damping_ratio": 0.0007},
+  {"start_time_sec": 130, "frequency_hz": 7,  "amplitude": 0.03, "damping_ratio": 0.008},
+  {"start_time_sec": 230, "frequency_hz": 38, "amplitude": 0.03, "damping_ratio": 0.0003},
+  {"start_time_sec": 330, "frequency_hz": 13, "amplitude": 0.03, "damping_ratio": 0.002},
+  {"start_time_sec": 430, "frequency_hz": 4,  "amplitude": 0.03, "damping_ratio": -0.003}
+]

@@ -1,0 +1,51 @@
+{
+    "name": "ornl_od_ercot",
+    "components": [
+        {
+            "name": "player",
+            "type": "Player",
+            "parameters": {
+                "filename": "/components/ornl-od/data/ERCOT_OscillationEvent_20250208.csv",
+                "data_type": "MeasurementArray",
+                "number_of_timesteps": 2401,
+                "start_time_index": 0,
+                "run_freq_time_step": 0.1
+            }
+        },
+        {
+            "name": "od",
+            "type": "ODComponent",
+            "parameters": {
+                "sample_rate_hz": 10.0,
+                "detection_window_sec": 5.0,
+                "prony_window_sec": 90.0,
+                "trigger_threshold": 0.01,
+                "detection_threshold2": 0.01,
+                "detection_cooldown_sec": 50.0,
+                "event_clustering_window_sec": 2.0
+            }
+        },
+        {
+            "name": "recorder_events",
+            "type": "Recorder",
+            "parameters": {
+                "feather_filename": "../../outputs/events.feather",
+                "csv_filename": "../../outputs/events.csv"
+            }
+        }
+    ],
+    "links": [
+        {
+            "source": "player",
+            "source_port": "publication",
+            "target": "od",
+            "target_port": "frequency"
+        },
+        {
+            "source": "od",
+            "source_port": "events",
+            "target": "recorder_events",
+            "target_port": "subscription"
+        }
+    ]
+}

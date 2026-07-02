@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Testing
+.pytest_cache/
+.coverage
+
+# OEDISI simulation outputs / run dirs
+outputs/
+od/
+player/
+recorder_*/
+broker/
+*.feather
+*.log
+*.bak
+build/**/system_runner.json
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+*.env
+.env
+
+# macOS
+.DS_Store
