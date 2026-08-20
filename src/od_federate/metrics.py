@@ -8,6 +8,7 @@ false-alarm / missed-detection.
 detected event keys: start_time_sec, reporting_time_sec, frequency_hz, amplitude
 truth event keys:    start_time_sec, frequency_hz, amplitude, damping_ratio
 """
+
 import math
 from typing import Any, Dict, List, Optional
 
@@ -72,7 +73,7 @@ def single_event_report(
     detected: Optional[Dict[str, float]],
     truth: Optional[Dict[str, float]],
 ) -> str:
-    """Render one event's metrics """
+    """Render one event's metrics"""
     r = single_event_metrics(detected, truth)
     lines = [
         "",
@@ -138,6 +139,7 @@ def match_and_score(
 
 def aggregate(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Summary across per-event results."""
+
     def vals(key):
         return [r[key] for r in results if r.get(key) is not None]
 
