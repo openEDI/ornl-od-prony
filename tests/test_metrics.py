@@ -13,7 +13,13 @@ REPORTING_IDX = [15010, 65028, 115006, 165015, 215048]
 TRUE_FREQ = [20.0, 7.0, 38.0, 13.0, 4.0]
 TRUE_AMP = [0.03, 0.03, 0.03, 0.03, 0.03]
 TRUE_ZETA = [0.0007, 0.008, 0.0003, 0.002, -0.003]
-DET_AMP = [0.03, 0.03, 0.03, 0.03, 0.03006]  # only Event 5's calculated amp is documented
+DET_AMP = [
+    0.03,
+    0.03,
+    0.03,
+    0.03,
+    0.03006,
+]  # only Event 5's calculated amp is documented
 
 EXPECTED_LATENCY = [0.40, 0.392, 0.456, 0.39, 0.384]
 
@@ -31,7 +37,7 @@ def _detected(i, det_zeta=None):
     return {
         "start_time_sec": CALC_START_IDX[i] / FS,
         "reporting_time_sec": REPORTING_IDX[i] / FS,
-        "frequency_hz": TRUE_FREQ[i],         # perfect freq recovery (clean mock)
+        "frequency_hz": TRUE_FREQ[i],  # perfect freq recovery (clean mock)
         "amplitude": DET_AMP[i],
         "damping": TRUE_ZETA[i] if det_zeta is None else det_zeta,
     }
@@ -41,8 +47,9 @@ def test_all_five_events():
     for i in range(5):
         r = metrics.single_event_metrics(_detected(i), _truth(i))
         assert r["false_alarm"] == 0 and r["missed_detection"] == 0
-        assert math.isclose(r["detection_latency_cycles"], EXPECTED_LATENCY[i], abs_tol=1e-6), \
-            f"event {i} latency {r['detection_latency_cycles']} != {EXPECTED_LATENCY[i]}"
+        assert math.isclose(
+            r["detection_latency_cycles"], EXPECTED_LATENCY[i], abs_tol=1e-6
+        ), f"event {i} latency {r['detection_latency_cycles']} != {EXPECTED_LATENCY[i]}"
         assert math.isclose(r["frequency_accuracy_pct"], 100.0, abs_tol=1e-9)
         assert math.isclose(r["damping_accuracy_pct"], 100.0, abs_tol=1e-9)
         assert r["amplitude_accuracy_pct"] >= 99.0
@@ -58,7 +65,9 @@ def test_event5_golden():
 
 def test_damping_accuracy_offset():
     """A 10% damping error must score 90% (formula check)."""
-    r = metrics.single_event_metrics(_detected(0, det_zeta=TRUE_ZETA[0] * 1.10), _truth(0))
+    r = metrics.single_event_metrics(
+        _detected(0, det_zeta=TRUE_ZETA[0] * 1.10), _truth(0)
+    )
     assert math.isclose(r["damping_accuracy_pct"], 90.0, abs_tol=1e-6)
 
 
@@ -116,7 +125,7 @@ def test_single_event_report_matches_utk_output():
 
 
 def test_single_event_report_na_branches():
-  
+
     fa = metrics.single_event_report(_detected(4), None)
     assert "False Alarm      : 1" in fa
     assert "Detection Latency          : N/A" in fa
@@ -127,7 +136,9 @@ def test_single_event_report_na_branches():
 
 
 if __name__ == "__main__":
-    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    fns = [
+        v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)
+    ]
     passed = 0
     for fn in fns:
         try:

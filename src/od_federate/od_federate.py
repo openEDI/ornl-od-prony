@@ -147,9 +147,7 @@ class ODFederate:
         if self.filled < self.buffer_samples:
             return self.buffer[: self.filled]
         start = self.cursor % self.buffer_samples
-        return np.concatenate(
-            (self.buffer[start:], self.buffer[:start]), axis=0
-        )
+        return np.concatenate((self.buffer[start:], self.buffer[:start]), axis=0)
 
     def run(self):
         logger.info(f"Federate connected: {datetime.now()}")
@@ -402,9 +400,7 @@ class ODFederate:
             if best_i is not None:
                 self._truth_used.add(best_i)
                 logger.info(
-                    metrics.single_event_report(
-                        detected, self._ground_truth[best_i]
-                    )
+                    metrics.single_event_report(detected, self._ground_truth[best_i])
                 )
             else:
                 logger.info(metrics.single_event_report(detected, None))
@@ -485,9 +481,7 @@ def run_simulator(broker_config: BrokerConfig):
                 "detection_threshold2", config.get("trigger_threshold", 0.01)
             ),
             detection_cooldown_sec=config.get("detection_cooldown_sec", 50.0),
-            event_clustering_window_sec=config.get(
-                "event_clustering_window_sec", 2.0
-            ),
+            event_clustering_window_sec=config.get("event_clustering_window_sec", 2.0),
             ground_truth_json=config.get("ground_truth_json", ""),
         )
     except h.HelicsException as e:

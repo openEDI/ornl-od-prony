@@ -5,7 +5,9 @@ import numpy as np
 from od_federate.prony import FrequencyOscillationDetector, analyze_buffer
 
 
-def _damped_oscillation(n=300, fs=10.0, start_idx=50, freq=1.5, damping=0.05, amp=0.5, seed=1):
+def _damped_oscillation(
+    n=300, fs=10.0, start_idx=50, freq=1.5, damping=0.05, amp=0.5, seed=1
+):
     t = np.arange(n) / fs
     rng = np.random.RandomState(seed)
     base = 60.0 + rng.normal(0.0, 1e-4, n)
@@ -18,7 +20,10 @@ def _damped_oscillation(n=300, fs=10.0, start_idx=50, freq=1.5, damping=0.05, am
 def test_event_detected_with_modes():
     buf = _damped_oscillation()
     events = analyze_buffer(
-        buf, sample_rate=10.0, prony_order=10, prony_window_sec=90.0,
+        buf,
+        sample_rate=10.0,
+        prony_order=10,
+        prony_window_sec=90.0,
         detection_window_sec=5.0,
     )
     assert len(events) >= 1
@@ -33,7 +38,10 @@ def test_no_event_on_flat_signal():
     rng = np.random.RandomState(0)
     buf = (60.0 + rng.normal(0.0, 1e-5, n)).reshape(-1, 1)
     events = analyze_buffer(
-        buf, sample_rate=10.0, prony_order=10, prony_window_sec=90.0,
+        buf,
+        sample_rate=10.0,
+        prony_order=10,
+        prony_window_sec=90.0,
         detection_window_sec=5.0,
     )
     assert events == []
@@ -53,13 +61,29 @@ def test_cooldown_suppresses_second_trigger_across_windows():
 
     buf = (base + damped(50) + damped(150)).reshape(-1, 1)
     detector = FrequencyOscillationDetector(
-        sample_rate=10.0, threshold1=0.01, threshold2=0.01,
-        window_sec=2.0, voting_threshold=1, cooldown_sec=50.0,
+        sample_rate=10.0,
+        threshold1=0.01,
+        threshold2=0.01,
+        window_sec=2.0,
+        voting_threshold=1,
+        cooldown_sec=50.0,
     )
-    first = analyze_buffer(buf[:100], sample_rate=10.0, prony_order=10,
-                           prony_window_sec=5.0, detection_window_sec=2.0,
-                           detector=detector, buffer_offset=0)
-    second = analyze_buffer(buf[100:], sample_rate=10.0, prony_order=10,
-                            prony_window_sec=5.0, detection_window_sec=2.0,
-                            detector=detector, buffer_offset=100)
+    first = analyze_buffer(
+        buf[:100],
+        sample_rate=10.0,
+        prony_order=10,
+        prony_window_sec=5.0,
+        detection_window_sec=2.0,
+        detector=detector,
+        buffer_offset=0,
+    )
+    second = analyze_buffer(
+        buf[100:],
+        sample_rate=10.0,
+        prony_order=10,
+        prony_window_sec=5.0,
+        detection_window_sec=2.0,
+        detector=detector,
+        buffer_offset=100,
+    )
     assert len(first) + len(second) == 1

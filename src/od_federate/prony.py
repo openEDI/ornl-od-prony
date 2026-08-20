@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 from scipy import signal
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -55,7 +54,6 @@ class FrequencyOscillationDetector:
         signals: Mapping[str, np.ndarray],
     ) -> List[OscillationEvent]:
         """Detect oscillation events across all configured signal channels."""
-
         global_votes: Dict[int, List[str]] = {}
         global_report_indices: Dict[int, List[int]] = {}
 
@@ -65,9 +63,7 @@ class FrequencyOscillationDetector:
                 global_votes.setdefault(time_idx, []).append(unit_name)
                 global_report_indices.setdefault(time_idx, []).append(report_idx)
 
-        return self._aggregate_votes(
-            global_votes, global_report_indices, display_times
-        )
+        return self._aggregate_votes(global_votes, global_report_indices, display_times)
 
     def _detect_single_unit_state_machine(
         self,
@@ -76,7 +72,6 @@ class FrequencyOscillationDetector:
         buffer_offset: int = 0,
     ) -> List[Tuple[int, int]]:
         """Run the two-step oscillation trigger state machine for one signal."""
-
         votes: List[Tuple[int, int]] = []
         n = len(buffer)
 
@@ -146,7 +141,6 @@ class FrequencyOscillationDetector:
         buffer_offset: int = 0,
     ) -> List[OscillationEvent]:
         """Cluster unit-level votes into confirmed multi-unit oscillation events."""
-
         events: List[OscillationEvent] = []
         if not global_votes:
             return events
@@ -180,9 +174,7 @@ class FrequencyOscillationDetector:
                     "report_indices": list(global_report_indices[idx]),
                 }
 
-        self._check_and_add_event(
-            events, current_cluster, display_times, buffer_offset
-        )
+        self._check_and_add_event(events, current_cluster, display_times, buffer_offset)
         return events
 
     def _check_and_add_event(
@@ -198,7 +190,6 @@ class FrequencyOscillationDetector:
         buffer_offset). display_times indexing uses LOCAL indices because
         display_times itself is window-relative.
         """
-
         unique_units_count = len(cluster["units"])
         if unique_units_count < self.VotedFDRCountThreshold:
             return
@@ -216,9 +207,7 @@ class FrequencyOscillationDetector:
         if isinstance(start_time_local, (int, float)) and not isinstance(
             start_time_local, bool
         ):
-            start_time_abs: Any = float(start_time_local) + (
-                buffer_offset / self.fs
-            )
+            start_time_abs: Any = float(start_time_local) + (buffer_offset / self.fs)
             reporting_time_abs: Any = float(reporting_time_local) + (
                 buffer_offset / self.fs
             )
@@ -271,7 +260,6 @@ class PronyKeyValueAnalyzer:
         event.oscillation_start_index is ABSOLUTE; signals/display_times are
         LOCAL to the current window. Translate via buffer_offset before slicing.
         """
-
         results: List[Dict[str, Any]] = []
         start_idx_abs = int(event.oscillation_start_index)
         start_idx_local = start_idx_abs - int(buffer_offset)
@@ -346,7 +334,6 @@ class PronyKeyValueAnalyzer:
         highpass_filter_order: int = 4,
     ) -> np.ndarray:
         """Remove low-frequency trend using a high-pass Butterworth filter."""
-
         if len(data) < 3 * highpass_filter_order:
             raise ValueError(
                 f"Data length ({len(data)}) is too short for highpass filter order {highpass_filter_order}."
@@ -355,7 +342,9 @@ class PronyKeyValueAnalyzer:
         nyq = 0.5 * fs
         normal_cutoff = cutoff_hz / nyq
         if normal_cutoff >= 1.0 or normal_cutoff <= 0.0:
-            raise ValueError(f"Invalid cutoff frequency: {cutoff_hz} Hz (Nyquist: {nyq} Hz).")
+            raise ValueError(
+                f"Invalid cutoff frequency: {cutoff_hz} Hz (Nyquist: {nyq} Hz)."
+            )
 
         b, a = signal.butter(
             N=highpass_filter_order, Wn=normal_cutoff, btype="highpass", analog=False
@@ -373,7 +362,6 @@ class PronyKeyValueAnalyzer:
         prony_amp_threshold_ratio: float,
     ) -> Optional[List[Dict[str, float]]]:
         """Compute selected Prony modes for one signal segment."""
-
         clean_data = np.asarray(signal_data, dtype=float)
         clean_data = clean_data[np.isfinite(clean_data)]
         n = len(clean_data)
@@ -467,7 +455,6 @@ def analyze_buffer(
     buffer_offset: int = 0,
 ) -> List[Dict[str, Any]]:
     """Run detection + Prony over a ring-buffer view. Returns events as plain dicts."""
-
     arr = np.asarray(buffer, dtype=float)
     if arr.ndim == 1:
         arr = arr.reshape(-1, 1)
@@ -557,7 +544,6 @@ def analyze_event_window(
     prony_amplitude_threshold_ratio: float = 0.3,
 ) -> List[Dict[str, float]]:
     """Prony over one event's window in a chronological buffer; returns ranked modes."""
-
     arr = np.asarray(buffer, dtype=float)
     if arr.ndim == 1:
         arr = arr.reshape(-1, 1)
