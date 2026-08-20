@@ -7,6 +7,6 @@ on:
 
 jobs:
   verify-components:
-    uses: openEDI/oedisi-example/.github/workflows/reusable_verify_components.yml@al/restructed
+    uses: openEDI/oedisi-components/.github/workflows/reusable_verify_components.yml@main
     with:
       component-root: "."
